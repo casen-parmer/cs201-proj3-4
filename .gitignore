@@ -27,3 +27,5 @@ out/
 build/
 CMakeUserPresets.json
 CMakePresets.json
+
+records.csv

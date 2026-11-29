@@ -6,6 +6,7 @@ Implements Simulation event processing, doctor/patient pairing, and state querie
 #include "simulation.h"
 
 #include <algorithm>
+#include <fstream>
 #include <memory>
 
 // Constructs a Simulation starting one minute before startTime. Input: startTime minute. Output: N/A.
@@ -145,6 +146,7 @@ void Simulation::createPairings()
         d->setAvailability(false);
         p->seeDoctor(time + treatmentTime(p, d));
         currentPairings.push_back({d, p});
+        std::ofstream("records.csv", std::ios::app) << time << "," << d->getName() << "," << d->getID() << "," << p->getName() << "," << p->getID() << "," << p->getCondition() << "," << p->getETA() << "\n";
     }
 }
 

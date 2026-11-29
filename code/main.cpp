@@ -5,6 +5,8 @@ Runs the SFML hospital simulation viewer. Space advances one minute.
 
 #include <SFML/Graphics.hpp>
 #include <filesystem>
+#include <fstream>
+#include <sstream>
 #include "simulation.h"
 #include "datacontroller.h"
 
@@ -54,6 +56,7 @@ int main()
         return std::to_string(t / 60) + ":" + (t % 60 < 10 ? "0" : "") + std::to_string(t % 60);
     };
 
+    std::ofstream("records.csv") << "time,doctor,doctor_id,patient,patient_id,condition,eta\n";
     while (window.isOpen())
     {
         while (const auto event = window.pollEvent())
@@ -145,6 +148,18 @@ int main()
             y += 115.f;
         }
         write("Upcoming arrivals: " + std::to_string(scheduled), 20, 605);
+        std::vector<std::string> recent;
+        std::ifstream in("records.csv");
+        for (std::string line; std::getline(in, line);)
+            recent.push_back(line);
+        std::string recentText = "Recent visits:\n";
+        for (size_t i = recent.size() > 5 ? recent.size() - 5 : 1; i < recent.size(); ++i) {
+            std::stringstream ss(recent[i]);
+            std::string t, doc, did, pat;
+            std::getline(ss, t, ','); std::getline(ss, doc, ','); std::getline(ss, did, ','); std::getline(ss, pat, ',');
+            recentText += doc + " saw " + pat + "\n";
+        }
+        write(recentText, 20, 635);
         window.display();
     }
 }
