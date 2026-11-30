@@ -14,7 +14,7 @@ Runs the SFML hospital simulation viewer. Space advances one minute.
 int main()
 {
     Simulation sim;
-    dataController::loadData(sim, 100, 6);
+    dataController::loadData(sim, 120, 6);
 
     sf::RenderWindow window(sf::VideoMode({1200, 800}), "Hospital Simulation");
     window.setFramerateLimit(60);
@@ -66,6 +66,13 @@ int main()
             {
                 if (key->code == sf::Keyboard::Key::Space)
                     sim.stepPhase();
+                if (key->code == sf::Keyboard::Key::M)
+                {
+                    for (int i = 0; i < 20; i++)
+                    {
+                        sim.stepPhase();
+                    }
+                }
             }
 
             // check for mouse click on fire button
