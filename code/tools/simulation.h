@@ -66,6 +66,7 @@ public:
     void fireDoctor(Doctor *d);
     std::vector<Patient *> getWaiting();
     std::vector<Doctor *> getDoctors();
+    std::vector<Person *> getRecords();
     int getUpcomingCount();
     Patient *patientOf(Doctor *d);
     const std::vector<std::pair<Doctor *, Patient *>> &getPairings();

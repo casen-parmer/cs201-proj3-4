@@ -14,7 +14,7 @@ Runs the SFML hospital simulation viewer. Space advances one minute.
 int main()
 {
     Simulation sim;
-    dataController::loadData(sim, 100, 10, false);
+    dataController::loadData(sim, 100, 6);
 
     sf::RenderWindow window(sf::VideoMode({1200, 800}), "Hospital Simulation");
     window.setFramerateLimit(60);
@@ -35,8 +35,7 @@ int main()
     sf::CircleShape doctor(16.f);
     doctor.setFillColor(sf::Color::Blue);
 
-
-    //setup the draw of the firing button for every doctor
+    // setup the draw of the firing button for every doctor
     sf::RectangleShape fireButton({26.f, 26.f});
     fireButton.setFillColor(sf::Color::Red);
     std::vector<std::pair<sf::FloatRect, Doctor *>> fireButtons;
@@ -69,20 +68,22 @@ int main()
                     sim.stepPhase();
             }
 
-            //check for mouse click on fire button
-            if (const auto *mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
-                //get mouse click position
+            // check for mouse click on fire button
+            if (const auto *mouse = event->getIf<sf::Event::MouseButtonPressed>())
+            {
+                // get mouse click position
                 sf::Vector2i pixelPos(mouse->position.x, mouse->position.y);
                 sf::Vector2f worldPos = window.mapPixelToCoords(pixelPos);
-                    
-                //check all the fire buttons
-                for (auto &[rect, d] : fireButtons){
-                    if (rect.contains(worldPos)){
+
+                // check all the fire buttons
+                for (auto &[rect, d] : fireButtons)
+                {
+                    if (rect.contains(worldPos))
+                    {
                         sim.fireDoctor(d);
                         break;
                     }
                 }
-                
             }
         }
         if (!window.isOpen())
@@ -118,12 +119,12 @@ int main()
 
         float y = 135.f;
 
-        //clear the old fire buttons
+        // clear the old fire buttons
         fireButtons.clear();
 
         for (Doctor *d : sim.getDoctors())
         {
-            //ensures doctors finish the shift before fired
+            // ensures doctors finish the shift before fired
             if (!d->isHired() && !sim.patientOf(d))
             {
                 continue;
@@ -140,11 +141,12 @@ int main()
                 write(sim.isOnShift(d) ? "Available" : "Off shift", 395, y + 50);
 
             // draw the fire button for every doctor that is currently hired
-            if (d->isHired()) {
+            if (d->isHired())
+            {
                 draw(fireButton, 660, y);
                 fireButtons.push_back({fireButton.getGlobalBounds(), d});
             }
-            
+
             y += 115.f;
         }
         write("Upcoming arrivals: " + std::to_string(scheduled), 20, 605);
@@ -153,13 +155,18 @@ int main()
         for (std::string line; std::getline(in, line);)
             recent.push_back(line);
         std::string recentText = "Recent visits:\n";
-        for (size_t i = recent.size() > 5 ? recent.size() - 5 : 1; i < recent.size(); ++i) {
+        for (size_t i = recent.size() > 5 ? recent.size() - 5 : 1; i < recent.size(); ++i)
+        {
             std::stringstream ss(recent[i]);
             std::string t, doc, did, pat;
-            std::getline(ss, t, ','); std::getline(ss, doc, ','); std::getline(ss, did, ','); std::getline(ss, pat, ',');
+            std::getline(ss, t, ',');
+            std::getline(ss, doc, ',');
+            std::getline(ss, did, ',');
+            std::getline(ss, pat, ',');
             recentText += doc + " saw " + pat + "\n";
         }
         write(recentText, 20, 635);
         window.display();
     }
+    dataController::unloadData(sim);
 }

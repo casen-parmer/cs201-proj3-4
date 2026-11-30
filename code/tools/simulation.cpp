@@ -137,7 +137,7 @@ void Simulation::createPairings()
         Doctor *d = shiftDoctors.max();
         bst::Node *to_remove = shiftDoctors.find(d->getID(), d->getSkill());
         shiftDoctors.remove(to_remove);
-        //make sure on shift and hired
+        // make sure on shift and hired
         if (!isOnShift(d) || !d->isHired())
         {
             continue;
@@ -150,19 +150,22 @@ void Simulation::createPairings()
     }
 }
 
-/* 
+/*
 Fires a doctor, removing them from the on shift BST and preventing future shifts
 Input: Doctor pointer d
 Output: N/A
 */
-void Simulation::fireDoctor(Doctor *d) {
-    //fire the doctor
+void Simulation::fireDoctor(Doctor *d)
+{
+    // fire the doctor
     d->setHired(false);
 
-    //remove from BST
-    if (isOnShift(d)) {
+    // remove from BST
+    if (isOnShift(d))
+    {
         bst::Node *to_remove = shiftDoctors.find(d->getID(), d->getSkill());
-        if (to_remove) {
+        if (to_remove)
+        {
             shiftDoctors.remove(to_remove);
         }
     }
@@ -264,3 +267,6 @@ const std::vector<std::pair<Doctor *, Patient *>> &Simulation::getPairings() { r
 const std::vector<Patient *> &Simulation::getDischarged() { return discharged; }
 // Returns patients who failed to be treated in time. Input: N/A. Output: const reference to failed vector.
 const std::vector<Patient *> &Simulation::getFailed() { return failed; }
+
+// Returns every person stored in BTree records. Input: N/A. Output: vector of Person pointers
+std::vector<Person *> Simulation::getRecords() { return records.inorder(); }

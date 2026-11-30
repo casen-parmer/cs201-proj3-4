@@ -9,7 +9,8 @@ Declares random patient/doctor generation and loading helpers for Simulation.
 
 namespace dataController
 {
-    void loadData(Simulation &sim, int numPatients, int numDoctors, bool enableTestHarness);
+    void loadData(Simulation &sim, int numPatients, int numDoctors);
+    void unloadData(Simulation &sim);
     Patient generatePatient();
     Doctor generateDoctor();
 }

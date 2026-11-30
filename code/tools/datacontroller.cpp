@@ -5,7 +5,11 @@ Implements random generation and loading of patients and doctors into Simulation
 
 #include "datacontroller.h"
 
+#include <exception>
+#include <fstream>
+#include <iostream>
 #include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -238,9 +242,65 @@ namespace dataController
         return std::to_string(year) + "-" + (month < 10 ? "0" : "") + std::to_string(month) + "-" +
                (day < 10 ? "0" : "") + std::to_string(day);
     }
-    // Populates sim with generated patients and doctors. Input: sim, counts, test flag. Output: N/A.
-    void loadData(Simulation &sim, int numPatients, int numDoctors, bool enableTestHarness)
+    // Parses one csv row and adds the person to sim. Input: sim, csv line. Output: true if a person was read, false otherwise
+    bool loadRow(Simulation &sim, const std::string &line)
     {
+        std::stringstream ss(line);
+        std::string name, age, birthdate, role, skill, available, startTime, endTime, condition, arrivalTime, hired;
+        std::getline(ss, name, ',');
+        std::getline(ss, age, ',');
+        std::getline(ss, birthdate, ',');
+        std::getline(ss, role, ',');
+        std::getline(ss, skill, ',');
+        std::getline(ss, available, ',');
+        std::getline(ss, startTime, ',');
+        std::getline(ss, endTime, ',');
+        std::getline(ss, condition, ',');
+        std::getline(ss, arrivalTime, ',');
+        std::getline(ss, hired, ',');
+        try
+        {
+            // fields differ -> we must
+            if (role == "doctor")
+            {
+                Doctor d(name, std::stoi(age), birthdate, std::stoi(skill), available == "1",
+                         std::stoi(startTime), std::stoi(endTime));
+                d.setHired(hired != "0"); // reset hiring
+                sim.addPerson(d);
+                return true;
+            }
+            if (role == "patient")
+            {
+                sim.addPerson(Patient(name, std::stoi(age), birthdate, std::stoi(condition), std::stoi(arrivalTime)));
+                return true;
+            }
+        }
+        catch (const std::exception &)
+        {
+            // stoi failed on a blank or non-numeric field, fall through
+        }
+        std::cout << "Skipping bad row: " << line << "\n";
+        return false;
+    }
+
+    // Populates sim from btree.csv if it has any people, otherwise generates them. Input: sim, counts. Output: N/A.
+    void loadData(Simulation &sim, int numPatients, int numDoctors)
+    {
+        std::ifstream input("btree.csv");
+        std::string line;
+        bool loaded = false;
+        std::getline(input, line); // skip header
+        while (std::getline(input, line))
+        {
+            if (loadRow(sim, line))
+            {
+                loaded = true;
+            }
+        }
+        if (loaded)
+        {
+            return;
+        }
         for (int i = 0; i < numPatients; i++)
         {
             sim.addPerson(generatePatient());
@@ -248,6 +308,31 @@ namespace dataController
         for (int i = 0; i < numDoctors; i++)
         {
             sim.addPerson(generateDoctor());
+        }
+    }
+
+    // Writes every record in the b-tree to btree.csv. Input: simulation. Output: btree.csv file.
+    void unloadData(Simulation &sim)
+    {
+        std::ofstream output("btree.csv");
+        if (!output.is_open())
+        {
+            std::cerr << "Error opening file for writing!\n";
+            return;
+        }
+        output << "name,age,birthdate,role,skill,available,startTime,endTime,condition,arrivalTime,hired\n";
+        for (Person *person : sim.getRecords())
+        {
+            output << person->getName() << "," << person->getAge() << "," << person->getBirthdate() << ",";
+            if (Doctor *d = dynamic_cast<Doctor *>(person))
+            {
+                output << "doctor," << d->getSkill() << "," << d->isAvailable() << ","
+                       << d->getStartTime() << "," << d->getEndTime() << ",,," << d->isHired() << "\n";
+            }
+            else if (Patient *p = dynamic_cast<Patient *>(person))
+            {
+                output << "patient,,,,," << p->getCondition() << "," << p->getArrivalTime() << ",\n";
+            }
         }
     }
 
