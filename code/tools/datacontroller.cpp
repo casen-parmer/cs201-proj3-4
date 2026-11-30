@@ -286,7 +286,7 @@ namespace dataController
     // Populates sim from btree.csv if it has any people, otherwise generates them. Input: sim, counts. Output: N/A.
     void loadData(Simulation &sim, int numPatients, int numDoctors)
     {
-        std::ifstream input("btree.csv");
+        std::ifstream input("output/btree.csv");
         std::string line;
         bool loaded = false;
         std::getline(input, line); // skip header
@@ -314,7 +314,7 @@ namespace dataController
     // Writes every record in the b-tree to btree.csv. Input: simulation. Output: btree.csv file.
     void unloadData(Simulation &sim)
     {
-        std::ofstream output("btree.csv");
+        std::ofstream output("output/btree.csv");
         if (!output.is_open())
         {
             std::cerr << "Error opening file for writing!\n";

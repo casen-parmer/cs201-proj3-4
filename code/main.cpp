@@ -55,7 +55,7 @@ int main()
         return std::to_string(t / 60) + ":" + (t % 60 < 10 ? "0" : "") + std::to_string(t % 60);
     };
 
-    std::ofstream("records.csv") << "time,doctor,doctor_id,patient,patient_id,condition,eta\n";
+    std::ofstream("output/records.csv") << "time,doctor,doctor_id,patient,patient_id,condition,eta\n";
     while (window.isOpen())
     {
         while (const auto event = window.pollEvent())
@@ -158,7 +158,7 @@ int main()
         }
         write("Upcoming arrivals: " + std::to_string(scheduled), 20, 605);
         std::vector<std::string> recent;
-        std::ifstream in("records.csv");
+        std::ifstream in("output/records.csv");
         for (std::string line; std::getline(in, line);)
             recent.push_back(line);
         std::string recentText = "Recent visits:\n";
