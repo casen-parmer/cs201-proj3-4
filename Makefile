@@ -31,3 +31,5 @@ test: test-build
 
 clean:
 	rm -rf output
+	rm btree.csv
+	rm records.csv

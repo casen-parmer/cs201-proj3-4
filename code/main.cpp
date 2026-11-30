@@ -99,7 +99,7 @@ int main()
         window.clear(sf::Color::White);
         write(timestamp(sim.getTime()) + (sim.isPaired() ? "  (after pairing)" : "  (before pairing)"), 20, 15);
         write(sim.isPaired() ? "Space: +1 min (updates)" : "Space: pair & close", 20, 45);
-        write("Waiting (red = critical)", 20, 95);
+        write("Waiting", 20, 95);
         write("Doctors / current visits", 350, 95);
         write("Departed", 780, 95);
 
